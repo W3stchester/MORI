@@ -61,11 +61,14 @@ server.on('error', error => {
   process.exitCode = 1;
 });
 
-server.listen(0, '127.0.0.1', () => {
-  const url = 'http://127.0.0.1:' + server.address().port + '/';
+const port = Number(process.env.PORT) || 3000;
+const host = '0.0.0.0';
+
+server.listen(port, host, () => {
+  const url = 'http://localhost:' + server.address().port + '/';
   console.log('Presentation: ' + url);
   console.log('Keep this window open during the presentation; press Ctrl+C to stop.');
-  if (process.argv.includes('--no-open')) return;
+  if (process.argv.includes('--no-open') || process.env.PORT || (process.platform === 'linux' && !process.env.DISPLAY)) return;
   const command = process.platform === 'win32' ? 'cmd.exe' : process.platform === 'darwin' ? 'open' : 'xdg-open';
   const args = process.platform === 'win32' ? ['/d', '/c', 'start', '', url] : [url];
   const opener = spawn(command, args, { detached: true, windowsHide: true, stdio: 'ignore' });
